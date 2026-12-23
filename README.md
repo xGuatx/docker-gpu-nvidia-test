@@ -20,13 +20,15 @@ Test environment to verify that Docker can properly access Nvidia GPUs using the
 
 ```bash
 # Ubuntu/Debian
-distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
-curl -s -L https://nvidia.github.io/nvidia-docker/gpgkey | sudo apt-key add -
-curl -s -L https://nvidia.github.io/nvidia-docker/$distribution/nvidia-docker.list | \
-    sudo tee /etc/apt/sources.list.d/nvidia-docker.list
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | \
+    sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
 
 sudo apt-get update
 sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
 ```
 
@@ -91,10 +93,7 @@ devices:
 
 ## Tests Included
 
-1. **nvidia-smi** - GPU detection
-2. **CUDA samples** - Compute capability test
-3. **Memory test** - GPU memory allocation
-4. **Compute test** - Simple GPU calculation
+- **nvidia-smi** - GPU detection
 
 ## Troubleshooting
 
@@ -135,7 +134,7 @@ Ensure CUDA version in container is compatible with host driver:
 
 ## Resources
 
-- [Nvidia Container Toolkit](https://github.com/NVIDIA/nvidia-docker)
+- [Nvidia Container Toolkit](https://github.com/NVIDIA/nvidia-container-toolkit)
 - [CUDA Docker Images](https://hub.docker.com/r/nvidia/cuda)
 - [GPU Support in Docker](https://docs.docker.com/config/containers/resource_constraints/#gpu)
 
